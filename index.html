@@ -135,7 +135,7 @@
             margin: 0 0 10px;
         }
 
-        /* 设备工具下载区（预留：替换 href 即可） */
+        /* 设备工具下载区 */
         .tool-box {
             border: 1px solid var(--border);
             padding: 16px 16px 14px;
@@ -226,7 +226,7 @@
                 </button>
             </esp-web-install-button>
 
-            <!-- 设备工具下载区：预留，之后把 href 换成工具安装包地址 -->
+            <!-- 设备工具下载（GitHub Releases） -->
             <div class="tool-box" id="tool-download">
                 <div class="box-title">
                     <span class="zh">OpenIris 设备工具</span>
@@ -234,10 +234,9 @@
                 </div>
                 <p class="muted zh">刷入固件后，用它完成 WiFi 配网、UVC / Wi-Fi 模式切换、画面旋转 180° 与 <b>50 / 60 fps</b> 帧率切换。</p>
                 <p class="muted en">After flashing, use it for Wi-Fi setup, UVC / Wi-Fi mode switching, 180° image flip and <b>50 / 60 fps</b> frame rate switching.</p>
-                <!-- TODO: 工具上传后把下面的 href 换成下载地址，并去掉 data-placeholder -->
-                <a class="dl-btn" href="#" data-placeholder="true">
-                    <span class="zh">下载地址（待补充）</span>
-                    <span class="en">Download (coming soon)</span>
+                <a class="dl-btn" href="https://github.com/solidemoji/OpenIris-DeviceTool/releases" target="_blank" rel="noopener">
+                    <span class="zh">下载 OpenIris 设备工具（GitHub Releases）</span>
+                    <span class="en">Download OpenIris Device Tool (GitHub Releases)</span>
                 </a>
             </div>
 
