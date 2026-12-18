@@ -5,164 +5,277 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Xiao ESP32 S3 VRChat Face Tracking Flasher</title>
     <script type="module" src="https://unpkg.com/esp-web-tools@10/dist/web/install-button.js?module"></script>
-    
+
     <style>
         :root {
-            --primary: #0071e3;
-            --secondary: #424245;
-            --warning: #ff9f0a;
-            --bg: #f5f5f7;
-            --text: #1d1d1f;
+            --bg: #181818;
+            --card: #242424;
+            --border: #3a3a3a;
+            --text: #f2f2f2;
+            --muted: #9a9a9a;
+            --dim: #6e6e6e;
+            --accent: #b97818;
+            --hilite: #2e2e2e;
+            --primary-bg: #f2f2f2;
+            --primary-fg: #101010;
+            --primary-hi: #ffffff;
         }
 
+        * { box-sizing: border-box; }
+
         body {
-            background-color: var(--bg);
-            color: var(--text);
-            font-family: -apple-system, system-ui, sans-serif;
             margin: 0;
+            background: var(--bg);
+            color: var(--text);
+            font-family: "Microsoft YaHei", "Segoe UI", -apple-system, system-ui, sans-serif;
+            font-size: 13px;
+            line-height: 1.7;
             display: flex;
             justify-content: center;
-            align-items: center;
             min-height: 100vh;
         }
 
-        .container {
-            background: #ffffff;
-            width: 850px;
-            padding: 40px;
-            border-radius: 24px;
-            box-shadow: 0 20px 60px rgba(0,0,0,0.08);
-            display: grid;
-            grid-template-columns: 1fr 350px;
-            gap: 40px;
+        .page {
+            width: 100%;
+            max-width: 1020px;
+            padding: 30px 28px 44px;
             position: relative;
+        }
+
+        header {
+            display: flex;
+            align-items: baseline;
+            gap: 10px;
+            padding-right: 130px;
+        }
+
+        h1 {
+            font-size: 20px;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        .ver {
+            font-size: 12px;
+            color: var(--dim);
         }
 
         .lang-switch {
             position: absolute;
-            top: 20px;
-            right: 20px;
-            background: #e5e5ea;
-            border: none;
-            padding: 8px 15px;
-            border-radius: 20px;
-            cursor: pointer;
+            top: 30px;
+            right: 28px;
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--text);
+            padding: 5px 12px;
             font-size: 12px;
-            font-weight: 500;
+            font-family: inherit;
+            cursor: pointer;
         }
 
-        h1 { margin: 0 0 20px 0; font-size: 24px; line-height: 1.3; }
-        
-        /* 频闪提示文字 */
-        .freq-hint { font-size: 13px; color: #86868b; margin-bottom: 20px; line-height: 1.6; }
+        .lang-switch:hover { background: var(--hilite); }
 
-        .btn-group { display: flex; flex-direction: column; gap: 16px; }
+        .hr {
+            height: 1px;
+            background: var(--border);
+            border: 0;
+            margin: 18px 0;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 320px;
+            gap: 32px;
+            align-items: start;
+        }
+
+        .main { min-width: 0; }
+
+        .sidebar {
+            border-left: 1px solid var(--border);
+            padding-left: 28px;
+        }
+
+        .muted { color: var(--muted); }
+        .dim { color: var(--dim); }
+        .accent { color: var(--accent); }
+
+        p { margin: 0 0 10px; }
+        p:last-child { margin-bottom: 0; }
+
+        .freq-hint {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.8;
+            margin: 16px 0 22px;
+        }
+        .freq-hint b { color: var(--text); font-weight: 600; }
 
         .flash-btn {
-            width: 100%; height: 72px; border: none; border-radius: 14px;
-            font-size: 17px; font-weight: 600; cursor: pointer;
-            display: flex; align-items: center; padding: 0 24px; color: white;
-            justify-content: center; transition: transform 0.2s, opacity 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            height: 54px;
+            background: var(--primary-bg);
+            color: var(--primary-fg);
+            border: none;
+            border-radius: 0;
+            font-family: inherit;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.15s;
         }
-        .btn-blue { background: var(--primary); }
-        .btn-dark { background: var(--secondary); } 
-        .flash-btn:hover { opacity: 0.9; transform: scale(1.02); }
+        .flash-btn:hover { background: var(--primary-hi); }
 
-        .sidebar { background: #f2f2f7; padding: 25px; border-radius: 18px; font-size: 14px; line-height: 1.6; }
-        .step { margin-bottom: 25px; }
-        .step b { display: block; margin-bottom: 6px; color: #000; font-size: 15px; }
-        .notice-box { 
-            background: #fff3cd; 
-            border-left: 4px solid var(--warning); 
-            padding: 12px; 
-            margin-bottom: 20px; 
-            border-radius: 8px;
+        .section-title {
             font-size: 13px;
+            font-weight: 600;
+            margin: 0 0 10px;
         }
-        .important { color: #d63031; font-weight: bold; }
+
+        /* 设备工具下载区（预留：替换 href 即可） */
+        .tool-box {
+            border: 1px solid var(--border);
+            padding: 16px 16px 14px;
+            margin-top: 26px;
+        }
+        .tool-box .box-title {
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+        .tool-box p { font-size: 12px; }
+
+        .dl-btn {
+            display: inline-block;
+            margin-top: 10px;
+            padding: 5px 12px;
+            border: 1px solid var(--border);
+            color: var(--text);
+            text-decoration: none;
+            font-size: 12px;
+            cursor: default;
+            opacity: 0.55;
+        }
+        .dl-btn[href]:not([href="#"]) { opacity: 1; cursor: pointer; }
+        .dl-btn[href]:not([href="#"]):hover { background: var(--hilite); }
+
+        .notice {
+            border-left: 2px solid var(--accent);
+            padding-left: 12px;
+            margin-bottom: 22px;
+            font-size: 12px;
+        }
+        .notice > b { color: var(--text); display: block; margin-bottom: 2px; font-size: 13px; font-weight: 600; }
+
+        .step { margin-bottom: 20px; font-size: 12px; }
+        .step > b {
+            display: block;
+            color: var(--text);
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 2px;
+        }
+        .step p { color: var(--muted); margin: 0; }
+        .important { color: var(--accent); }
+
+        mark {
+            background: transparent;
+            color: var(--text);
+            font-weight: 600;
+        }
+
+        .footer {
+            margin-top: 34px;
+            font-size: 11px;
+            color: var(--dim);
+            text-align: right;
+        }
 
         [lang="en"] .zh, [lang="zh"] .en { display: none; }
     </style>
 </head>
 <body lang="zh">
 
-<div class="container">
+<div class="page">
     <button class="lang-switch" onclick="toggleLang()">English / 中文</button>
 
-    <div class="main">
-        <h1 class="zh">Xiao ESP32 S3 VRChat 面部追踪固件刷写</h1>
-        <h1 class="en">Xiao ESP32 S3 VRChat Face Tracking Flasher</h1>
+    <header>
+        <h1>
+            <span class="zh">Xiao ESP32 S3 VRChat 面部追踪固件刷写</span>
+            <span class="en">Xiao ESP32 S3 VRChat Face Tracking Flasher</span>
+        </h1>
+        <span class="ver">v1.1.0</span>
+    </header>
 
-        <!-- 频闪选择提示 -->
-        <div class="freq-hint">
-            <span class="zh">💡 <b>防闪烁指南：</b>一般情况下建议刷入 <b>60Hz</b> 固件。如果在中国、欧洲等使用 50Hz 交流电的地区，遇到强烈的灯光闪烁干扰画面的问题，请切换至 <b>50Hz</b> 固件（通常只有部分老旧灯具会导致闪烁）。</span>
-            <span class="en">💡 <b>Anti-Flicker Guide:</b> <b>60Hz</b> firmware is generally recommended. If you are in 50Hz power regions (e.g., EU, China) and experience severe light flickering on camera, switch to <b>50Hz</b> (usually only caused by older lighting).</span>
-        </div>
+    <hr class="hr">
 
-        <div class="btn-group">
-            <!-- 60Hz 按钮（推荐，放上面），指向 manifest_60hz.json -->
-            <esp-web-install-button manifest="./manifest_60hz.json">
-                <button slot="activate" class="flash-btn btn-blue">
-                    <span class="zh">🚀 刷入 FaceTracker (60Hz 版)</span>
-                    <span class="en">🚀 Flash FaceTracker (60Hz)</span>
+    <div class="grid">
+        <div class="main">
+            <div class="freq-hint">
+                <span class="zh">💡 <b>防闪烁与帧率：</b>本版固件内置 <b>50 / 60 fps</b> 帧率切换（真实的传感器帧率，默认 60 fps）。刷入后在 <b>OpenIris 设备工具</b> 的「传感器帧率」中切换即可，无需重新刷写。</span>
+                <span class="en">💡 <b>Anti-Flicker &amp; Frame Rate:</b> This firmware has built-in <b>50 / 60 fps</b> switching (true sensor frame rate, default 60 fps). After flashing, switch it in the <b>OpenIris Device Tool</b> under “Sensor Frame Rate” — no re-flashing needed.</span>
+            </div>
+
+            <!-- 单一固件（v1.1.0）：50/60 fps 在设备工具里切换 -->
+            <esp-web-install-button manifest="./manifest.json">
+                <button slot="activate" class="flash-btn">
+                    <span class="zh">刷入 FaceTracker（v1.1.0）</span>
+                    <span class="en">Flash FaceTracker (v1.1.0)</span>
                 </button>
             </esp-web-install-button>
 
-            <!-- 50Hz 按钮，指向 manifest_50hz.json -->
-            <esp-web-install-button manifest="./manifest_50hz.json">
-                <button slot="activate" class="flash-btn btn-dark">
-                    <span class="zh">🚀 刷入 FaceTracker (50Hz 版)</span>
-                    <span class="en">🚀 Flash FaceTracker (50Hz)</span>
-                </button>
-            </esp-web-install-button>
+            <!-- 设备工具下载区：预留，之后把 href 换成工具安装包地址 -->
+            <div class="tool-box" id="tool-download">
+                <div class="box-title">
+                    <span class="zh">OpenIris 设备工具</span>
+                    <span class="en">OpenIris Device Tool</span>
+                </div>
+                <p class="muted zh">刷入固件后，用它完成 WiFi 配网、UVC / Wi-Fi 模式切换、画面旋转 180° 与 <b>50 / 60 fps</b> 帧率切换。</p>
+                <p class="muted en">After flashing, use it for Wi-Fi setup, UVC / Wi-Fi mode switching, 180° image flip and <b>50 / 60 fps</b> frame rate switching.</p>
+                <!-- TODO: 工具上传后把下面的 href 换成下载地址，并去掉 data-placeholder -->
+                <a class="dl-btn" href="#" data-placeholder="true">
+                    <span class="zh">下载地址（待补充）</span>
+                    <span class="en">Download (coming soon)</span>
+                </a>
+            </div>
 
-            <!-- Lighthouse灰屏修复 按钮，指向 manifest_lighthouse.json -->
-            <esp-web-install-button manifest="./manifest_lighthouse.json">
-                <button slot="activate" class="flash-btn btn-dark">
-                    <span class="zh">🚀 刷入 FaceTracker (Lighthouse灰屏修复)</span>
-                    <span class="en">🚀 Flash FaceTracker (Lighthouse Fix)</span>
-                </button>
-            </esp-web-install-button>
-        </div>
-        
-        <p style="margin-top: 40px; font-size: 12px; color: #b2bec3; text-align: center;">
-            Chrome / Edge / Opera Recommended
-        </p>
-    </div>
-
-    <div class="sidebar">
-        <div class="notice-box">
-            <b class="zh" style="color: var(--warning);">⚠️ 升级建议</b>
-            <b class="en" style="color: var(--warning);">⚠️ Upgrade Notice</b>
-            <p class="zh">建议 <b>2026.4.2</b> 日之前购买的设备都重新刷入此版本。新版固件适配最新版 ETVR 桌面端，支持在工具内直接切换 <b>有线/无线</b> 模式，配网更方便。</p>
-            <p class="en">Devices purchased before <b>2026.4.2</b> are recommended to re-flash. Supports <b>Wired/Wireless</b> switching via the latest ETVR tool.</p>
+            <div class="footer">Chrome / Edge / Opera Recommended</div>
         </div>
 
-        <!-- 新增 Lighthouse 灰屏修复注释 -->
-        <div class="notice-box" style="background: #e8f4fd; border-left-color: var(--primary);">
-            <b class="zh" style="color: var(--primary);">🥽 Lighthouse VR 修复</b>
-            <b class="en" style="color: var(--primary);">🥽 Lighthouse VR Fix</b>
-            <p class="zh" style="margin-bottom: 0;">如果你在使用 Index 或者 Bigscreen 等 lighthouse 定位 VR 头显时遇到频繁灰屏或丢失追踪，请尝试使用“LighthouseVR灰屏修复”版固件。</p>
-            <p class="en" style="margin-bottom: 0;">If you experience frequent grey screens or tracking loss when using Lighthouse-tracked VR headsets like Valve Index or Bigscreen, please try the "Lighthouse Fix" firmware.</p>
-        </div>
+        <div class="sidebar">
+            <div class="notice">
+                <b><span class="zh">⚠️ 升级说明</span><span class="en">⚠️ Upgrade Notice</span></b>
+                <p>
+                    <span class="zh">建议所有设备刷入 <b>v1.1.0</b>：内置帧率切换、UVC 枚举帧率跟随实际帧率，并适配最新版 OpenIris 设备工具。</span>
+                    <span class="en">Flashing <b>v1.1.0</b> is recommended for all devices: built-in frame rate switching, UVC frame rate reported to the host follows the real frame rate, and full support for the latest OpenIris Device Tool.</span>
+                </p>
+            </div>
 
-        <div class="step">
-            <b class="zh">1. 物理连接</b><b class="en">1. Connection</b>
-            <p class="zh">使用数据线将 Xiao ESP32 S3 接入电脑。</p>
-            <p class="en">Connect Xiao ESP32 S3 via USB cable.</p>
-        </div>
-        
-        <div class="step">
-            <b class="zh">2. 固件烧录</b><b class="en">2. Flashing</b>
-            <p class="zh">选择对应版本的按钮。建议勾选 <mark>Erase device</mark> 以确保旧版数据被彻底清除。</p>
-            <p class="en">Select button based on your needs. Checking <mark>Erase device</mark> is recommended.</p>
-        </div>
+            <div class="step">
+                <b><span class="zh">1. 物理连接</span><span class="en">1. Connection</span></b>
+                <p>
+                    <span class="zh">使用数据线将 Xiao ESP32 S3 接入电脑。</span>
+                    <span class="en">Connect Xiao ESP32 S3 via USB cable.</span>
+                </p>
+            </div>
 
-        <div class="step">
-            <b class="zh important">3. 后续操作</b>
-            <b class="en important">3. Post-Flash</b>
-            <p class="zh">完成后用 <b>ETVR 固件工具</b>设置 Wifi 或者 UVC 模式（USB）即可。</p>
-            <p class="en">Use <b>ETVR Firmware Tool</b> to setup WiFi or UVC mode (USB) after flashing.</p>
+            <div class="step">
+                <b><span class="zh">2. 固件烧录</span><span class="en">2. Flashing</span></b>
+                <p>
+                    <span class="zh">点击上方按钮刷入固件。建议勾选 <mark>Erase device</mark> 以确保旧版数据被彻底清除。</span>
+                    <span class="en">Click the button above to flash. Checking <mark>Erase device</mark> is recommended.</span>
+                </p>
+            </div>
+
+            <div class="step">
+                <b class="important"><span class="zh">3. 后续操作</span><span class="en">3. Post-Flash</span></b>
+                <p>
+                    <span class="zh">用 <b>OpenIris 设备工具</b> 设置 WiFi 或 UVC 模式（USB），并在「传感器帧率」中选择 50 / 60 fps。</span>
+                    <span class="en">Use the <b>OpenIris Device Tool</b> to set up WiFi or UVC mode (USB), and pick 50 / 60 fps under “Sensor Frame Rate”.</span>
+                </p>
+            </div>
         </div>
     </div>
 </div>
